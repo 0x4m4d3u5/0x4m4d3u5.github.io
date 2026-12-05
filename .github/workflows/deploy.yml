@@ -30,7 +30,7 @@ jobs:
         env:
           MOON_HOME: ${{ runner.temp }}/lattice-moon
         run: |
-          git clone https://github.com/0x4m4d3u5/lattice.git /tmp/lattice
+          git clone https://github.com/omniwaifu/lattice.git /tmp/lattice
           git -C /tmp/lattice checkout --detach "$(cat lattice-revision.txt)"
           cd /tmp/lattice
           bash scripts/install-ci-toolchain.sh
@@ -45,6 +45,15 @@ jobs:
         env:
           LATTICE_SOURCE: /tmp/lattice
         run: node scripts/build.mjs
+
+      - name: Verify the blog map in Chrome
+        run: |
+          npm ci --ignore-scripts
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/graph.json > /dev/null
+          node scripts/map-check.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
