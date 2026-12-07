@@ -11,6 +11,12 @@ try {
   const graph = await graphResponse.json();
   assert.ok(graph.nodes.some(note => note.url === path), 'graph includes the authored Sail note');
 
+  for (const route of new Set(['/', ...graph.nodes.map(note => note.url)])) {
+    const response = await fetch(new URL(route, origin));
+    assert.ok(response.ok, `published page is reachable: ${route}`);
+    assert.doesNotMatch(await response.text(), /data-local-graph=|Connections around this note/, `no embedded graph on ${route}`);
+  }
+
   for (const width of [1280, 390]) {
     const page = await browser.newPage({
       viewport: { width, height: 900 },

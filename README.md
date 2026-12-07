@@ -2,7 +2,7 @@
 
 A small public linked-notes demo built with [Lattice](https://github.com/omniwaifu/lattice), published at https://0x4m4d3u5.github.io.
 
-The notes are original summaries of primary sources, with explicit caveats and links. They demonstrate canonical aliases, callouts, a responsive labeled diagram, published section citations and browser-side WASM search. They contain no private vault content. The reader’s **Map** links to the site-wide graph of published notes, separate from each note’s local graph.
+The notes are original summaries of primary sources, with explicit caveats and links. They demonstrate canonical aliases, callouts, a responsive labeled diagram, published section citations and browser-side WASM search. They contain no private vault content. The reader’s **Map** opens the site-wide graph of published notes. Individual pages keep their contextual backlinks without an embedded graph.
 
 ## Build and edit
 
