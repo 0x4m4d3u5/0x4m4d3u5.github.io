@@ -37,6 +37,22 @@ try {
       };
     });
     assert.ok((await page.goto(origin + path)).ok());
+    const typography = await page.evaluate(async () => {
+      const prose = document.querySelector('article p');
+      const code = document.createElement('code');
+      code.textContent = 'O0 I1l';
+      prose.append(code);
+      const family = getComputedStyle(prose).fontFamily;
+      const codeFamily = getComputedStyle(code).fontFamily;
+      code.remove();
+      const faces = await Promise.all(['400', '700', 'italic 400', 'italic 700'].map(style =>
+        document.fonts.load(style + ' 16px "Atkinson Hyperlegible"', 'O0 I1l')));
+      return { family, codeFamily, loaded: faces.every(set => set.some(face => face.status === 'loaded')) };
+    });
+    assert.match(typography.family, /^"Atkinson Hyperlegible"/);
+    assert.match(typography.codeFamily, /monospace/i);
+    assert.ok(typography.loaded, 'all four local reading font faces load');
+
     if (width === 390) await page.getByRole('button', { name: 'Browse & search' }).click();
     await page.getByRole('link', { name: 'Map', exact: true }).click();
     await page.waitForURL(mapUrl);
