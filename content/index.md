@@ -1,8 +1,8 @@
 ---
 title: Code fieldnotes
-description: Three public code picks, connected by reproducible work.
+description: Public notes on code, reproducible work, and things worth remembering.
 date: 2026-10-31
-updated: 2026-11-01
+updated: 2026-12-18
 ---
 ## Start with a question
 
@@ -14,6 +14,12 @@ What makes technical work easier to inspect and repeat? These short notes connec
 
 > [!note] A working notebook
 > These are original summaries of linked primary sources, checked on October 31, 2026. They are reading notes, not hands-on benchmarks or deployment recommendations.
+
+## Hacker News notebook
+
+A few things worth remembering from the front page and its discussions. These are observations and follow-up ideas, not a headline digest.
+
+Latest entry: [[HN notebook 2026-12-18|December 18, 2026]]. Use the `hacker-news` tag on the entry to find the rest.
 
 ## Follow the evidence
 
