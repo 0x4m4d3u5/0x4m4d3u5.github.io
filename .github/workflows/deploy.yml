@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -42,6 +44,23 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/graph.json > /dev/null
           node scripts/map-check.mjs
+
+      - name: Verify Pages output omits Lattice build metadata
+        run: |
+          for file in .lattice-manifest.json .lattice-cache; do
+            if [[ -e "dist/$file" || -L "dist/$file" ]]; then
+              echo "Unexpected Lattice build metadata in Pages output: $file" >&2
+              exit 1
+            fi
+          done
+
+      - name: Compare fresh output against the regular release build
+        run: |
+          git show e12c3ddbacfd9076fb82854b0cad09a18a4df5ca:scripts/build.mjs > scripts/.build-regular-parity.mjs
+          node scripts/.build-regular-parity.mjs "$RUNNER_TEMP/regular-dist"
+          test -f "$RUNNER_TEMP/regular-dist/.lattice-manifest.json"
+          test -f "$RUNNER_TEMP/regular-dist/.lattice-cache"
+          diff -qr -x .lattice-manifest.json -x .lattice-cache "$RUNNER_TEMP/regular-dist" dist
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

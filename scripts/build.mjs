@@ -20,5 +20,5 @@ function run(args) {
 }
 cpSync(join(lattice, 'search'), join(stage, 'content/static/search'), { recursive: true });
 run(['check']);
-run(['build', '--strict-wikilinks', '-o', output]);
+run(['build', '--strict-wikilinks', '--fresh-output', '-o', output]);
 console.log(`Built code fieldnotes at ${output}`);

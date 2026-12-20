@@ -14,7 +14,7 @@ release="$(bash scripts/fetch-lattice-release.sh "$(mktemp -d)")" &&
 python3 -m http.server 8000 --directory /tmp/fieldnotes-preview
 ```
 
-The build uses the native CLI on Linux x86-64 and the bundled Node CLI on other platforms. Edit Markdown under `content/notes`, rebuild into another new directory and inspect the changed page and search passage. The script stages a copy, copies the matching reader and search files from the release, runs `check` and a strict build, and refuses an existing output directory. It never rewrites sources or deletes previous output. Lattice's publication writes themselves are not atomic.
+The build uses the native CLI on Linux x86-64 and the bundled Node CLI on other platforms. Edit Markdown under `content/notes`, rebuild into another new directory and inspect the changed page and search passage. The script stages a copy, copies the matching reader and search files from the release, runs `check` and a strict fresh build, and refuses an existing output directory. Fresh output omits Lattice's local cache and manifest from the Pages artifact. It never rewrites sources or deletes previous output. Lattice's publication writes themselves are not atomic.
 
 ## Author-selected reading paths
 
