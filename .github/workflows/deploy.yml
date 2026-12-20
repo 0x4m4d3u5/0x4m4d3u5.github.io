@@ -26,12 +26,20 @@ jobs:
           node-version: '26.12.1'
           package-manager-cache: false
 
+      - name: Download pinned Lattice release
+        run: |
+          release=$(bash scripts/fetch-lattice-release.sh "$RUNNER_TEMP")
+          printf 'LATTICE_RELEASE=%s\n' "$release" >> "$GITHUB_ENV"
+
+      - name: Build site
+        run: node scripts/build.mjs
+
       - name: Build pinned Lattice and search runtime
         env:
           MOON_HOME: ${{ runner.temp }}/lattice-moon
         run: |
           git clone https://github.com/omniwaifu/lattice.git /tmp/lattice
-          git -C /tmp/lattice checkout --detach "$(cat lattice-revision.txt)"
+          git -C /tmp/lattice checkout --detach "2c44b8526c75837154bf4708d1e3aec2e2a4a5d9"
           cd /tmp/lattice
           bash scripts/install-ci-toolchain.sh
           export PATH="$MOON_HOME/bin:$PATH"
@@ -41,10 +49,13 @@ jobs:
           moon -C "$MOON_HOME/lib/core" bundle --target wasm-gc --deny-warn
           moon build examples/prepared_search --target wasm-gc --deny-warn
 
-      - name: Build site
-        env:
-          LATTICE_SOURCE: /tmp/lattice
-        run: node scripts/build.mjs
+      - name: Compare published bytes with the previous source build
+        run: |
+          git show 9f382d912b7dbbe690e2637c50c1248bf3e2cffc:scripts/build.mjs > scripts/.build-source-parity.mjs
+          git show 9f382d912b7dbbe690e2637c50c1248bf3e2cffc:lattice-revision.txt > lattice-revision.txt
+          LATTICE_SOURCE=/tmp/lattice node scripts/.build-source-parity.mjs "$RUNNER_TEMP/source-dist"
+          diff -qr "$RUNNER_TEMP/source-dist" dist
+          echo "Release and previous source build output are byte-identical."
 
       - name: Verify the blog map in Chrome
         run: |

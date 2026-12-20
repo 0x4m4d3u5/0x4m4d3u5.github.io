@@ -6,23 +6,15 @@ The notes are original summaries of primary sources, with explicit caveats and l
 
 ## Build and edit
 
-`lattice-revision.txt` pins the merged source revision. Follow that checkout's pinned toolchain setup, then build its JS CLI, independent JS graph runtime and WASM-GC prepared-search runtime:
+The site uses the Lattice release and archive SHA-256 pinned in `lattice-release.txt`. Download and verify it, then build into a new output directory:
 
 ```sh
-moon build cmd/main --target js --deny-warn
-moon build examples/local_graph --target js --deny-warn
-moon -C "$MOON_HOME/lib/core" bundle --target wasm-gc --deny-warn
-moon build examples/prepared_search --target wasm-gc --deny-warn
-```
-
-From this repository, point at that checkout and choose a new output directory:
-
-```sh
-LATTICE_SOURCE=/absolute/path/to/lattice node scripts/build.mjs /tmp/fieldnotes-preview
+release="$(bash scripts/fetch-lattice-release.sh "$(mktemp -d)")" &&
+  LATTICE_RELEASE="$release" node scripts/build.mjs /tmp/fieldnotes-preview
 python3 -m http.server 8000 --directory /tmp/fieldnotes-preview
 ```
 
-Edit Markdown under `content/notes`, rebuild into another new directory and inspect the changed page and search passage. The script stages a copy, packages the matching search runtime, runs `check` and a strict build, and refuses an existing output directory. It never rewrites sources or deletes previous output. Lattice's publication writes themselves are not atomic.
+The build uses the native CLI on Linux x86-64 and the bundled Node CLI on other platforms. Edit Markdown under `content/notes`, rebuild into another new directory and inspect the changed page and search passage. The script stages a copy, copies the matching reader and search files from the release, runs `check` and a strict build, and refuses an existing output directory. It never rewrites sources or deletes previous output. Lattice's publication writes themselves are not atomic.
 
 ## Author-selected reading paths
 
@@ -32,6 +24,6 @@ These recommendations are distinct from contextual body wikilinks: they do not a
 
 ## Publishing
 
-The existing GitHub Pages workflow still uploads `dist` and deploys through the `github-pages` environment on main pushes. Its Pages/OIDC permissions and deployment jobs are preserved. The build now uses an explicit Lattice revision and its verified toolchain rather than latest unpinned compiler/source. No DNS or account settings are managed here.
+The existing GitHub Pages workflow still uploads `dist` and deploys through the `github-pages` environment on main pushes. Its Pages/OIDC permissions and deployment jobs are preserved. The build now uses a pinned, checksum-verified Lattice release rather than compiling Lattice from source. No DNS or account settings are managed here.
 
 The former blog and generated files remain recoverable in Git history before this change. Generated output is no longer committed, so stale blog pages cannot enter a fresh Pages artifact. All configured static attachments publish; they are not filtered by whether a note references them.
