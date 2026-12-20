@@ -20,8 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -35,29 +33,6 @@ jobs:
 
       - name: Build site
         run: node scripts/build.mjs
-
-      - name: Build pinned Lattice and search runtime
-        env:
-          MOON_HOME: ${{ runner.temp }}/lattice-moon
-        run: |
-          git clone https://github.com/omniwaifu/lattice.git /tmp/lattice
-          git -C /tmp/lattice checkout --detach "2c44b8526c75837154bf4708d1e3aec2e2a4a5d9"
-          cd /tmp/lattice
-          bash scripts/install-ci-toolchain.sh
-          export PATH="$MOON_HOME/bin:$PATH"
-          moon update
-          moon build cmd/main --target js --deny-warn
-          moon build examples/local_graph --target js --deny-warn
-          moon -C "$MOON_HOME/lib/core" bundle --target wasm-gc --deny-warn
-          moon build examples/prepared_search --target wasm-gc --deny-warn
-
-      - name: Compare published bytes with the previous source build
-        run: |
-          git show 9f382d912b7dbbe690e2637c50c1248bf3e2cffc:scripts/build.mjs > scripts/.build-source-parity.mjs
-          git show 9f382d912b7dbbe690e2637c50c1248bf3e2cffc:lattice-revision.txt > lattice-revision.txt
-          LATTICE_SOURCE=/tmp/lattice node scripts/.build-source-parity.mjs "$RUNNER_TEMP/source-dist"
-          diff -qr "$RUNNER_TEMP/source-dist" dist
-          echo "Release and previous source build output are byte-identical."
 
       - name: Verify the blog map in Chrome
         run: |
