@@ -19,7 +19,7 @@ What makes technical work easier to inspect and repeat? These short notes connec
 
 A few things worth remembering from the front page and its discussions. These are observations and follow-up ideas, not a headline digest.
 
-Latest entry: [December 23, 2026](notes/hn-2026-12-23.md). Use the `hacker-news` tag on the entry to find the rest.
+Latest entry: [December 24, 2026](notes/hn-2026-12-24.md). Use the `hacker-news` tag on the entry to find the rest.
 
 ## Follow the evidence
 
